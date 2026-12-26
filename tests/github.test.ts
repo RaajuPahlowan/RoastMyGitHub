@@ -5,6 +5,11 @@ const json = (body: unknown, status = 200, headers = {}) => new Response(JSON.st
 const repo = (i: number) => ({ name: `r${i}`, full_name: `test/r${i}`, fork: false, private: false, pushed_at: "2026-01-01T00:00:00Z", size: 1 });
 test("validates names before sending requests", () => {
   assert.equal(normalizeUsername(" @OctoCat "), "octocat");
+  assert.equal(normalizeUsername("https://github.com/RaajuPahlowan/"), "raajupahlowan");
+  assert.equal(normalizeUsername("https://github.com/OctoCat?tab=repositories"), "octocat");
+  for (const url of ["https://example.com/octocat", "https://github.com/octocat/repo", "https://github.com.evil.test/octocat", "https://octocat@github.com/user"]) {
+    assert.throws(() => normalizeUsername(url), GitHubError);
+  }
   for (const name of ["../secrets", "a--b", "-test", "a/other", "", "a".repeat(40)]) assert.throws(() => normalizeUsername(name), GitHubError);
 });
 test("public-only sample, skips forks/private, bounded calls, author filter and token header", async () => {
