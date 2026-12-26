@@ -1,173 +1,246 @@
-# Roast My GitHub
+<div align="center">
 
-A GitHub username becomes a collectible developer card: five habit-based classes,
-four transparent stats, and a playful roast made from actual public numbers.
-Built with Next.js App Router, TypeScript and React. Ready for Vercel. No database,
-LLM, sign-in, analytics, or paid service required.
+# 🔥 Roast My GitHub
+
+**Your commits. Your consequences.**
+
+Turn a GitHub username into a developer trading card—with a class, four stats, and a roast backed by public activity.
+
+**Next.js 16 · React 19 · TypeScript · GitHub REST API**
+
+[Run locally](#run-locally) · [How it works](#how-it-works) · [Embed your card](#add-your-card-to-a-readme) · [Deploy](#deploy-to-vercel)
+
+Built by [Raaju Pahlowan](https://github.com/RaajuPahlowan). Enjoy the project? [Give it a star](https://github.com/RaajuPahlowan/RoastMyGitHub) or [follow along on GitHub](https://github.com/RaajuPahlowan) for more things I build.
+
+</div>
+
+---
+
+## What is this?
+
+Your commit history has a personality. This app turns it into something you can put in your README.
+
+Enter a public GitHub username, get a standalone SVG trading card, inspect the numbers behind the roast, and share the result. The jokes target coding habits—late commits, dormant repos, mysterious commit messages—not your ability as a developer.
+
+- **A class for your habits.** Are you a Midnight Bug Summoner or a README Archmage?
+- **Four explainable stats.** Every score comes with sample counts and a published formula.
+- **Made for sharing.** Copy ready-to-paste Markdown or share your preview link.
+- **Simple to self-host.** No database, visitor sign-in, LLM, analytics, or paid service required. The server needs a GitHub token to generate real cards.
+- **Hand-written humor.** Roasts come from 24 fixed templates, selected deterministically from your username and class.
 
 ## Run locally
 
-Requires Node.js **20.9+** and npm (Node.js 24 recommended).
+### 1. Get the project
+
+You need **Git**, **Node.js 20.9+** (Node.js 24 recommended), and **npm**.
 
 ```sh
+git clone https://github.com/RaajuPahlowan/RoastMyGitHub.git
+cd RoastMyGitHub
 npm ci
+```
+
+### 2. Configure your environment
+
+Copy the example file:
+
+```sh
 cp .env.example .env.local
 ```
 
-Edit `.env.local`:
+On Windows Command Prompt, use `copy .env.example .env.local` instead.
+
+Open `.env.local` in your editor and set:
 
 ```dotenv
-GITHUB_TOKEN=your_github_token
-CARD_CREATOR=YOUR_USERNAME
+GITHUB_TOKEN=your_github_token_here
+CARD_CREATOR=your_github_username
 NEXT_PUBLIC_SITE_URL=http://localhost:3000
 ```
 
-Create a [GitHub personal access token](https://github.com/settings/personal-access-tokens/new)
-with access to public resources. No write permissions or private repository access
-are needed. A classic token with no scopes can also read public data. Keep the token
-server-side: never prefix it with `NEXT_PUBLIC_` or commit `.env.local`.
+| Variable | Purpose |
+| --- | --- |
+| `GITHUB_TOKEN` | Required for real cards. Used only on the server to read public GitHub data. |
+| `CARD_CREATOR` | Your handle, without `@`. Printed as `made by @your_github_username` on cards. Defaults to the literal `YOUR_USERNAME` if omitted. |
+| `NEXT_PUBLIC_SITE_URL` | Full site origin for social metadata. Use `http://localhost:3000` locally and your HTTPS origin in production. |
 
-`CARD_CREATOR` controls the card's `made by @YOUR_USERNAME` attribution. Replace it
-with your own handle (without `@`); the literal placeholder is the default.
+**Get a GitHub token:** open [GitHub’s personal access token settings](https://github.com/settings/personal-access-tokens/new), create a token with access to public resources, and paste it into `GITHUB_TOKEN`. No write permissions or private repository access are needed. A classic token with no scopes can also read public data.
+
+Keep the token in `.env.local`, which is ignored by Git. Never commit it or rename the variable to start with `NEXT_PUBLIC_`.
+
+### 3. Start the app
 
 ```sh
 npm run dev
 ```
 
-Open <http://localhost:3000>. Restart the server after changing environment variables.
-The landing-page example is explicitly illustrative; it makes no GitHub requests.
-Actual usernames require the token. A missing or invalid token gets a friendly message.
+Open **[localhost:3000](http://localhost:3000)**. Enter a GitHub username and submit the form. Your card will appear on `/u/username`.
 
-## Check each build step
+The landing page has an **illustrative example** that works without a token. Real cards require a valid token and internet access to GitHub. Restart the dev server after changing `.env.local`.
 
-### 1. Data and scoring
+### 4. Try the full flow
 
-```sh
-npm test
+1. Enter your username on the home page.
+2. View your class, roast, and four stats on the preview page.
+3. Expand **How this card was calculated** to inspect the sample and scoring details.
+4. Click **Copy to README** to copy your card’s Markdown.
+5. Click **Share card** to use native sharing, or copy the preview link when native sharing is unavailable.
+6. Use **Open SVG image** to open the standalone card.
+
+| Route | What you get | Local example |
+| --- | --- | --- |
+| `/` | Username form and illustrative card | [Home](http://localhost:3000) |
+| `/u/[name]` | Card preview, stats, methodology, and sharing | [octocat preview](http://localhost:3000/u/octocat) |
+| `/card/[name]` | Standalone SVG image for embedding | [octocat SVG](http://localhost:3000/card/octocat) |
+
+## Add your card to a README
+
+Once your app is deployed, open your card **on the deployed site**, click **Copy to README**, and paste the result into a repository README or your GitHub profile README.
+
+The copied Markdown follows this format:
+
+```markdown
+[![YOUR_USERNAME's Roast My GitHub card](https://YOUR_DEPLOYED_DOMAIN/card/YOUR_USERNAME)](https://YOUR_DEPLOYED_DOMAIN/u/YOUR_USERNAME)
 ```
 
-Tests use mocked GitHub responses, not your token. They cover score formulas,
-timezone boundaries, invalid dates, commit deduplication, fork/private exclusion,
-request limits, empty repositories/accounts, vague subjects, class ties, deterministic
-roasts, unknown users, missing tokens, upstream errors and rate limits.
+Replace `YOUR_DEPLOYED_DOMAIN` with your deployment’s domain and both instances of `YOUR_USERNAME` with the account you want to roast. Clicking the card opens the full preview and its scoring details.
 
-[Full formulas, classes and sampling rules](docs/SCORING.md) live beside the code.
-Every score is `round(100 × matching items / sampled items)`. Missing samples score
-0 internally and display as **N/A**, rather than suggesting a measured zero.
+> Links copied from localhost work only on your machine. Use a publicly reachable deployment for GitHub README cards. The copy button uses your browser’s current origin; `NEXT_PUBLIC_SITE_URL` controls metadata.
 
-| Stat | What counts |
+For a **GitHub profile README**, edit the `README.md` in the public repository named exactly after your GitHub username.
+
+## How it works
+
+```text
+GitHub username
+      ↓
+Server samples public repos, README presence, and authored commits
+      ↓
+Scoring selects four stats + a class + a hand-written roast
+      ↓
+Shared card data is cached for 24 hours
+      ↓
+Preview page + standalone SVG → share link or README embed
+```
+
+### The four stats
+
+Every score is `round(100 × matching items / sampled items)`. If a stat has no usable sample, it displays **N/A** rather than a measured zero.
+
+| Stat | What it measures |
 | --- | --- |
-| Night Owl | Author timestamp hour from 00:00 inclusive to 05:00 exclusive |
-| Abandonment | Last push strictly more than 365 days before the snapshot |
-| Chaos | Whole commit subject is `fix`, `update` or `asdf`, ignoring case and trailing `. ! ? …` |
-| Documentation | GitHub's README endpoint finds a README |
+| 🌙 Night Owl | Percentage of valid sampled commit timestamps between 00:00 inclusive and 05:00 exclusive. |
+| 🪦 Abandonment | Percentage of sampled repos whose last push was strictly more than 365 days before the snapshot. |
+| 🌀 Chaos | Percentage of sampled commit subjects that are just `fix`, `update`, or `asdf`, ignoring case and trailing `. ! ? …`. |
+| 📖 Documentation | Percentage of sampled repos with a README found by GitHub’s README endpoint. |
 
-Night Owl uses the timestamp's recorded offset. GitHub commonly returns UTC, which
-cannot reveal the original author's timezone. UTC counts are disclosed on the card
-and preview. Invalid timestamps are excluded from Night Owl's denominator.
+Night Owl uses the timestamp’s recorded offset. GitHub often returns UTC, so it cannot reliably reveal your local sleeping hours. UTC counts are disclosed in the preview and on the card.
 
-### 2. SVG card
+### Find your class
 
-With the dev server running, open <http://localhost:3000/card/octocat> or:
+| Class | Competing score |
+| --- | --- |
+| Midnight Bug Summoner | Night Owl |
+| Repo Graveyard Keeper | Abandonment |
+| Chaos Commit Mage | Chaos |
+| README Archmage | Documentation |
+| Undocumented Wanderer | `100 − Documentation` |
+| Level One Adventurer | Fallback when no public non-fork repos are sampled. |
 
-```sh
-curl -i http://localhost:3000/card/octocat
-```
+The highest eligible score wins; ties follow the first five rows in order. Night Owl needs valid commit timestamps, and Chaos needs commits. A username hash picks one of four templates per class. The template choice stays stable within a class; the class and numbers can change as public activity changes.
 
-Expect `Content-Type: image/svg+xml`, `Cache-Control: public, max-age=86400,
-s-maxage=86400`, four stats, a class, a roast, and your attribution. The SVG is fully
-standalone, with no external fonts, avatars or scripts. Text is XML-escaped. Tests
-include markup injection, control characters and long-word wrapping.
+### Sampling and caching
 
-Invalid input, unknown accounts and upstream errors return friendly SVGs with
-appropriate 400/404/429/503 statuses and `Cache-Control: no-store`. Rate-limit
-responses also include `Retry-After`.
+An uncached card makes **at most 18 GitHub REST requests**:
 
-### 3. Pages and actions
+1. Fetch the public profile.
+2. List up to 100 public owned repos, sorted by most recent push.
+3. Exclude forks and private entries, then check README presence for up to 12 remaining repos.
+4. Fetch up to 20 commits authored by the username from each of four sampled nonempty repos, on their default branches.
 
-Visit <http://localhost:3000>, submit a real username, and confirm:
+Commits are deduplicated by SHA, for a maximum of **80 commits**. There is no pagination or automatic retry. These numbers describe a bounded sample, not an account’s lifetime history. Empty git repositories contribute no commits; unexpected upstream failures stop the card rather than silently lowering scores.
 
-- `/u/[name]` shows the card and the numbers behind each score.
-- **Copy to README** copies `[![handle's Roast My GitHub card](ORIGIN/card/handle)](ORIGIN/u/handle)`.
-- **Share card** opens native sharing where supported, otherwise copies the preview URL.
-- If clipboard access fails, selectable text appears for manual copying.
-- The methodology expands to show sample sizes, UTC caveats, cache age and request count.
-- A nonexistent user gets a friendly message. An empty/fork-only sample gets Level One Adventurer.
-- Try at 375px wide, navigate with the keyboard, and check the loading state.
+Successful data is cached for **24 hours** by normalized lowercase username, shared between preview and SVG routes. Successful SVGs also carry 24-hour browser/CDN cache headers. Next.js may serve a stale snapshot while revalidating after expiry. GitHub’s image proxy can cache README images independently.
 
-Clipboard/native sharing generally require HTTPS or localhost. Copied links use
-the browser's current origin, so a Vercel deployment produces deployment URLs.
-GitHub README image proxies can cache images independently of the app.
+Errors are not cached as successful cards. Simultaneous cold requests can each consume the request budget; this is not a global quota limiter. For a busy public deployment, configure hosting rate limits, such as Vercel Firewall rules, to protect the shared GitHub token quota.
 
-```sh
-npm run typecheck
-npm run build
-npm start
-```
-
-The production server runs at <http://localhost:3000>. The build needs no token or
-GitHub access: real cards render on demand. The UI includes accessible labels,
-focus indicators, reduced-motion support and status messages.
-
-## Request budget and caching
-
-An uncached card makes at most **18 GitHub REST requests**:
-
-- One public profile request.
-- One page of up to 100 public owned repositories, sorted by most recent push.
-- README checks on up to 12 non-fork public repos from that page.
-- Up to 20 author-filtered commits from each of four sampled nonempty repos, default branch only.
-
-No pagination or automatic retries. Commits are deduplicated by SHA (at most 80).
-Forks are skipped before per-repo work. Private entries are excluded defensively;
-only public endpoints are used. An empty git repo contributes no commits. Other
-upstream failures stop the card instead of quietly lowering scores.
-
-Successful data is cached by normalized lowercase username for 24 hours using
-Next.js's persistent data cache, shared by preview and SVG routes. React deduplicates
-same-render loads. Successful SVG responses also carry browser/CDN 24-hour cache
-headers. Cold simultaneous requests can each consume a request budget; this is
-not a global API quota or abuse limiter. For a heavily used public deployment,
-configure Vercel Firewall rate limits to protect the shared GitHub token quota.
-Next.js may serve a stale data snapshot while revalidating it after expiry.
-Errors are not cached as successful cards. Clear the Vercel Data Cache (or local
-`.next/cache`) to force a fresh snapshot after changing scoring rules.
-
-The strongest of Night Owl, Abandonment, Chaos, Documentation, and
-`100 − Documentation` selects the five classes. There is a separate no-repos fallback.
-A case-insensitive username hash chooses one of four hand-written templates per
-class. This choice is stable; the class and filled numbers can change as public
-activity changes. There is no random or AI-generated roast. Jokes target coding habits.
+See **[Scoring and sampling](docs/SCORING.md)** for the full formulas, edge cases, and reproducibility rules.
 
 ## Deploy to Vercel
 
-1. Push this project to your Git provider and import it in Vercel.
-2. Use the detected **Next.js** framework preset and Node.js 24.x runtime.
-3. Add `GITHUB_TOKEN` as a sensitive server environment variable for the environments
-   you want to support. Add `CARD_CREATOR` with your GitHub handle.
-4. Set `NEXT_PUBLIC_SITE_URL` to your full production origin, e.g. `https://roast.example.com`.
-5. Deploy. Vercel uses `npm run build`; no custom adapter or `vercel.json` is needed.
-6. Open a preview and its SVG URL; test both copy and share on the deployed HTTPS site.
+1. Push your copy of the project to GitHub and import the repository into Vercel.
+2. Use the **Next.js** framework preset and **Node.js 24.x** runtime.
+3. Add `GITHUB_TOKEN` as a sensitive server environment variable and set `CARD_CREATOR` to your handle. Configure each environment you plan to use, including previews if needed.
+4. Set `NEXT_PUBLIC_SITE_URL` to your full production origin, such as `https://your-project.vercel.app`.
+5. Deploy. The build command is `npm run build`; no custom adapter or `vercel.json` is required.
+6. Open `/u/your-username` and `/card/your-username` on the deployed site. Test copy and share, then embed your card in your README.
 
-Redeploy when changing build-time environment values. Never expose tokens in
-client code, public files, screenshots, or a README. Rotate an exposed token.
-If GitHub returns a rate limit, the app asks visitors to try later; check the
-GitHub token's remaining quota and any secondary limits in your server monitoring.
+If you set the production URL after your first deployment, update the variable and redeploy. Redeploy after changing build-time environment values.
 
-## Project map
+For another Node.js host, run `npm ci`, `npm run build`, then `npm start` with the same environment variables. The production server uses port 3000 by default.
 
-```text
-src/lib/github.ts       Bounded public GitHub REST sampling
-src/lib/scoring.ts      Pure scoring, classes and 24 roast templates
-src/lib/card-data.ts    Server-only persistent data cache
-src/lib/svg.ts          Escaped standalone card/error renderer
-src/app/page.tsx        Username input and illustrative example
-src/app/u/[name]/       Card preview, receipts and loading state
-src/app/card/[name]/    SVG route handler
-src/components/        Forms, clipboard/share controls and shell
-tests/                 Offline data, scoring and SVG tests
+## Development commands
+
+| Command | Purpose |
+| --- | --- |
+| `npm ci` | Install exact dependencies from the lockfile. |
+| `npm run dev` | Start the development server using webpack. |
+| `npm test` | Run offline tests with mocked GitHub responses. No token required. |
+| `npm run typecheck` | Check TypeScript without emitting files. |
+| `npm run build` | Create a production build using webpack. |
+| `npm start` | Serve the production build; run `npm run build` first. |
+
+Before submitting a change:
+
+```sh
+npm test
+npm run typecheck
+npm run build
 ```
 
-Implementation follows the [Next.js Route Handler API](https://nextjs.org/docs/app/api-reference/file-conventions/route)
-and GitHub's REST endpoints for [commits](https://docs.github.com/en/rest/commits/commits)
-and [README contents](https://docs.github.com/en/rest/repos/contents#get-a-repository-readme).
+The build needs no GitHub token or GitHub access; real cards render on demand. Tests cover sampling limits, scoring, class selection, deterministic roasts, API failures, and SVG escaping and wrapping.
+
+## Troubleshooting
+
+| Symptom | What to check |
+| --- | --- |
+| “The roast oven isn’t connected yet” | Add `GITHUB_TOKEN` to `.env.local` or your host’s environment settings, then restart or redeploy. |
+| “The roast oven needs a tune-up” | The token may be invalid, revoked, or expired. Replace it and restart or redeploy. |
+| GitHub’s request budget needs a breather | Wait before retrying. On your deployment, inspect the token’s remaining quota and any secondary limits. |
+| Username not found | Check the spelling and confirm the account exists on GitHub. |
+| GitHub is temporarily unavailable | Retry later and check that your server can reach `api.github.com`. |
+| Stats show N/A or Level One Adventurer | The sample may lack usable commits or public non-fork repos. This can be expected for new or fork-only accounts. |
+| Stats have not changed | Allow for the 24-hour cache, revalidation, and GitHub image proxy caching. After scoring changes, clear the Vercel Data Cache or local `.next/cache` while the server is stopped. |
+| Copy or share does not work | Use HTTPS or localhost. If browser access fails, the app shows selectable text to copy manually. |
+| Card says `made by @YOUR_USERNAME` | Set `CARD_CREATOR` to your handle without `@`, then restart or redeploy. Cached SVGs can take time to refresh. |
+
+## Project structure
+
+```text
+src/
+├── app/
+│   ├── page.tsx              # Landing page and illustrative card
+│   ├── u/[name]/            # Preview, stats, and loading state
+│   └── card/[name]/route.ts  # SVG image endpoint
+├── components/              # Forms, copy/share buttons, icons, and shell
+└── lib/
+    ├── github.ts            # Bounded public GitHub REST sampling
+    ├── scoring.ts           # Scores, classes, and 24 roast templates
+    ├── card-data.ts         # Server-only persistent data cache
+    └── svg.ts               # Standalone card and error SVG renderer
+docs/SCORING.md               # Detailed methodology
+tests/                       # Offline API, scoring, and SVG tests
+.env.example                 # Environment variable template
+```
+
+The SVG uses no external fonts, avatars, or scripts. Text is XML-escaped, and error images return appropriate HTTP statuses with `Cache-Control: no-store`. The interface includes keyboard focus indicators, accessible labels, reduced-motion support, and copy/share status messages.
+
+## Contributing
+
+Found a bug or have a better roast? [Open an issue](https://github.com/RaajuPahlowan/RoastMyGitHub/issues) or submit a pull request.
+
+Fork the repo, create a branch, make your change, and run the checks above. For scoring changes, update [the methodology](docs/SCORING.md) and relevant tests. Keep jokes focused on coding habits and explain behavior changes in your pull request.
+
+---
+
+**Built by [Raaju Pahlowan](https://github.com/RaajuPahlowan).** If this earned a place in your README, a [star on the repo](https://github.com/RaajuPahlowan/RoastMyGitHub) helps other developers discover it. [Follow me on GitHub](https://github.com/RaajuPahlowan) to keep up with what I build next.
